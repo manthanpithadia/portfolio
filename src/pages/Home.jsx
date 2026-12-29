@@ -1,438 +1,514 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import imgMtd from '../assets/images/img_mtd.png';
-import imgVision from '../assets/images/img_vision.png';
-import imgGrowmore from '../assets/images/img_growmore.png';
-import imgTransact from '../assets/images/img_transact.png';
-import imgKanhalo from '../assets/images/img_kanhalo.png';
+import { motion } from 'framer-motion';
+import { EXPLORE_PROJECTS, THEME_COLORS } from '../data/exploreProjects';
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
+  hidden: { opacity: 0, y: 20 },
   visible: (custom = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: custom * 0.1, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }
+    transition: { delay: custom * 0.08, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }
   })
 };
 
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15
-    }
-  }
-};
-
 const Home = () => {
+  const [activeCategory, setActiveCategory] = useState('All projects');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const categories = useMemo(
+    () => [
+      'All projects',
+      ...Array.from(new Set(EXPLORE_PROJECTS.map((p) => p.category))),
+    ],
+    []
+  );
+
+  const visibleProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return EXPLORE_PROJECTS.filter((p) => {
+      const matchesCategory =
+        activeCategory === 'All projects' || p.category === activeCategory;
+      const matchesSearch =
+        !q ||
+        [p.title, p.category, p.description, p.status, ...p.stack]
+          .join(' ')
+          .toLowerCase()
+          .includes(q);
+      return matchesCategory && matchesSearch;
+    });
+  }, [activeCategory, searchQuery]);
+
+  const services = [
+    {
+      title: 'AI agents',
+      desc: 'Assistants that answer questions, automate workflows, and capture leads.',
+    },
+    {
+      title: 'Automation',
+      desc: 'Connect your tools, harden security, and remove repetitive manual work.',
+    },
+    {
+      title: 'MVP development',
+      desc: 'Web and mobile products, designed and built with 100% code ownership.',
+    },
+  ];
+
+  const processSteps = [
+    { num: '01', title: 'Discovery', desc: 'Agree the users, goals and scope.' },
+    { num: '02', title: 'Blueprint', desc: 'Plan the stack and data.' },
+    { num: '03', title: 'Foundation', desc: 'Set up staging and delivery.' },
+    { num: '04', title: 'Build', desc: 'Ship features every week.' },
+    { num: '05', title: 'Hardening', desc: 'Test security and performance.' },
+    { num: '06', title: 'Launch', desc: 'Hand over and go live.', isFinal: true },
+  ];
+
   return (
-    <>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-20 pb-24 md:pt-32 md:pb-40 bg-background-light">
-        <div className="grid-pattern absolute inset-0 -z-10 bg-background-light"></div>
-        {/* Soft light abstract background shapes */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full -z-10 overflow-hidden pointer-events-none opacity-40">
-           <motion.div animate={{ rotate: 360 }} transition={{ duration: 100, repeat: Infinity, ease: "linear" }} className="absolute -top-[30%] -right-[10%] w-[800px] h-[800px] rounded-full bg-gradient-to-tr from-primary/10 to-[#60a5fa]/5 blur-3xl"></motion.div>
-           <motion.div animate={{ rotate: -360 }} transition={{ duration: 120, repeat: Infinity, ease: "linear" }} className="absolute top-[20%] -left-[20%] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-success-green/10 to-transparent blur-3xl"></motion.div>
-        </div>
-
-        {/* CSS 3D Abstract Object in Hero */}
-        <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none [perspective:1200px] mt-16 md:mt-24 opacity-60 mix-blend-multiply">
-          <motion.div 
-            animate={{ rotateX: [10, 370], rotateY: [-20, 340] }}
-            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-            style={{ transformStyle: "preserve-3d" }}
-            className="relative w-[300px] h-[300px] md:w-[600px] md:h-[600px]"
+    <main className="mx-auto max-w-[1120px] px-6 flex flex-col gap-[104px] pt-6">
+      {/* Hero + Visual Card + Tech Strip */}
+      <div className="flex flex-col gap-12">
+        <header className="flex flex-col items-center text-center gap-6 pt-4">
+          <motion.div
+            custom={0}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="inline-flex items-center gap-2 rounded-full bg-pill-bg px-4 py-2 text-[14px] text-ink"
           >
-            <div className="absolute inset-0 rounded-full border border-primary/20 shadow-[0_0_60px_rgba(25,130,204,0.1)]" style={{ transform: "rotateX(70deg)" }}></div>
-            <div className="absolute inset-[10%] rounded-full border border-success-green/20" style={{ transform: "rotateY(70deg)" }}></div>
-            <div className="absolute inset-[5%] rounded-full border border-primary/10" style={{ transform: "rotateZ(45deg) rotateX(30deg)" }}></div>
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[45%] h-[45%] rounded-[40px] bg-gradient-to-tr from-primary/5 to-transparent border border-primary/10 backdrop-blur-md shadow-[0_0_100px_rgba(25,130,204,0.05)]" style={{ transform: "rotateZ(45deg) rotateX(15deg) translateZ(50px)" }}></div>
+            <span className="h-2 w-2 rounded-full bg-ink"></span>
+            <span>Open for new projects</span>
           </motion.div>
-        </div>
 
-        <div className="relative z-10 mx-auto max-w-5xl px-6 text-center">
-         <motion.h1 custom={1} variants={fadeUp} initial="hidden" animate="visible" className="text-heading-text mb-8 text-4xl font-black leading-[1.1] tracking-tight md:text-6xl lg:text-7xl">
-            I build scalable MVPs that <br className="hidden md:block" /> <span className="text-primary relative inline-block">don’t bleed your runway.
-              <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1, duration: 0.8, ease: "easeInOut" }} className="absolute -bottom-2 left-0 right-0 h-2 bg-primary/20 rounded-full origin-left"></motion.span>
-            </span>
+          <motion.h1
+            custom={1}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="m-0 font-medium text-ink leading-[1.02] tracking-[-0.025em]"
+            style={{ fontSize: 'clamp(48px, 7vw, 84px)' }}
+          >
+            Launch your AI<br />product faster
           </motion.h1>
-          <motion.p custom={2} variants={fadeUp} initial="hidden" animate="visible" className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-sub-text md:text-xl">
-            Senior Product Developer &amp; MVP Architect with 9+ years of experience. Applying a <span className="font-bold text-heading-text">fiduciary mindset</span> to your technical architecture.
+
+          <motion.p
+            custom={2}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="m-0 text-[20px] text-sub-text max-w-2xl"
+          >
+            Automations that save time. MVPs that ship. Code you own.
           </motion.p>
-          <motion.div custom={3} variants={fadeUp} initial="hidden" animate="visible" className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <a href="https://wa.me/YOUR_WHATSAPP_NUMBER" target="_blank" rel="noopener noreferrer" className="overflow-hidden group relative flex min-w-[200px] items-center justify-center gap-2 rounded-lg bg-primary px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:shadow-[0_10px_40px_-10px_rgba(25,130,204,0.6)]">
-              <span className="relative z-10 flex items-center gap-2">Connect with me <span className="material-symbols-outlined text-xl transition-transform group-hover:translate-x-1">arrow_forward</span></span>
-              <div className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-12deg)_translateX(-150%)] group-hover:duration-1000 group-hover:[transform:skew(-12deg)_translateX(150%)]">
-                <div className="w-8 bg-white/30 mix-blend-overlay"></div>
-              </div>
-            </a>
-            <button 
-              onClick={() => document.getElementById('protocol')?.scrollIntoView({ behavior: 'smooth' })}
-              className="flex min-w-[200px] items-center justify-center gap-2 rounded-lg border-2 border-gray-200 bg-white/80 backdrop-blur-md px-8 py-4 text-base font-bold text-heading-text transition-all hover:bg-white hover:border-gray-300 hover:shadow-md"
+
+          <motion.div
+            custom={3}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-wrap justify-center gap-3 font-medium"
+          >
+            <a
+              href="https://wa.me/+918780572995"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-ink px-9 py-4 text-white transition-colors hover:bg-primary"
             >
-              View Methodology
-            </button>
-          </motion.div>
-          <motion.div custom={4} variants={fadeUp} initial="hidden" animate="visible" className="mt-16 flex items-center justify-center gap-12 opacity-50 grayscale transition-all hover:grayscale-0 hover:opacity-100">
-            <div className="technical-label flex flex-col items-center text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors hover:scale-105 cursor-default">
-              <span>9+ Years Build Time</span>
-            </div>
-            <div className="technical-label flex flex-col items-center text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors hover:scale-105 cursor-default">
-              <span>UI/UX Specialist</span>
-            </div>
-            <div className="technical-label flex flex-col items-center text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors hover:scale-105 cursor-default">
-              <span>Industry Automation</span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Mission Reports */}
-      <section className="py-24 bg-white relative z-10" id="reports">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} className="mb-16 flex items-end justify-between">
-            <div>
-              <span className="technical-label text-xs font-bold uppercase tracking-widest text-primary">Case Studies</span>
-              <h2 className="text-heading-text mt-2 text-3xl font-black tracking-tight md:text-4xl">Mission Reports</h2>
-            </div>
-            <div className="hidden text-right md:block">
-              <p className="text-sm text-sub-text">Technical documentation of</p>
-              <p className="technical-label text-sm font-bold text-heading-text">HIGH-VELOCITY SHIPMENTS</p>
-            </div>
-          </motion.div>
-          <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} className="grid gap-8 lg:grid-cols-2">
-            {[
-              {
-                to: "/mytamildate",
-                img: imgMtd,
-                report: "Report 01: Community Platform",
-                icon: "terminal",
-                title: "mytamildate",
-                desc: "A premium dating platform designed to help users build meaningful relationships through detailed matchmaking profiles, real-time communication, and a secure subscription-based ecosystem.",
-                tags: ["Material UI (MUI)", "Emotion", "Bootstrap", "GSAP (animations)", "Formik & Yup (forms and validation)", "Axios", "Recharts"]
-              },
-              {
-                to: "/kanhalo",
-                img: imgKanhalo,
-                report: "Report 02: Educational Platform",
-                icon: "school",
-                title: "Kanhalo",
-                desc: "An online learning platform designed to teach French language courses through structured lessons, digital resources, and integrated online booking and payment systems.",
-                tags: ["WORDPRESS", "TUTOR LMS", "WOOCOMMERCE", "MYSQL"]
-              },
-              {
-                to: "/vision",
-                img: imgVision,
-                report: "Report 03: Assistive AI App",
-                icon: "visibility",
-                title: "VISION",
-                desc: "An Android mobile application designed to assist visually impaired individuals by providing real-time text reading, object detection, and voice interactions.",
-                tags: ["ANDROID", "TENSORFLOW", "YOLO V3", "OPENCV"]
-              },
-              {
-                to: "/growmore",
-                img: imgGrowmore,
-                report: "Report 04: Finance & Investment",
-                icon: "pie_chart",
-                title: "Grow More",
-                desc: "An Android application connecting startups and small businesses with potential investors to simplify the fundraising process for early-stage funding rounds.",
-                tags: ["ANDROID (JAVA)", "NODE.JS", "MONGODB", "FIGMA"]
-              },
-              {
-                to: "/transact",
-                img: imgTransact,
-                report: "Report 05: Mobile Banking",
-                icon: "account_balance",
-                title: "Transact",
-                desc: "A mobile banking application designed to provide a secure, intuitive, and visually engaging experience for users managing their personal finances.",
-                tags: ["FIGMA", "UI/UX", "MVVM"]
-              }
-            ].map((proj, idx) => (
-              <motion.div key={idx} variants={fadeUp}>
-                <Link to={proj.to} className="block outline-none group flex flex-col h-full overflow-hidden rounded-xl bg-background-light border border-transparent hover:border-primary/10 shadow-sm transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 relative">
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/5 opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none"></div>
-                  <div className="aspect-video w-full overflow-hidden bg-gray-100 relative">
-                    <motion.div className="absolute inset-0 bg-primary/10 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none"></motion.div>
-                    <img className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt={proj.title} src={proj.img} />
-                  </div>
-                  <div className="flex flex-1 flex-col p-8 relative z-20 bg-background-light transition-colors group-hover:bg-white">
-                    <div className="mb-4 flex items-center justify-between">
-                      <p className="technical-label text-[11px] font-bold uppercase tracking-widest text-sub-text group-hover:text-primary transition-colors">{proj.report}</p>
-                      <span className="material-symbols-outlined text-icon-gray group-hover:text-primary transition-colors">{proj.icon}</span>
-                    </div>
-                    <h3 className="text-heading-text mb-3 text-2xl font-bold">{proj.title}</h3>
-                    <p className="mb-6 leading-relaxed text-sub-text">
-                      {proj.desc}
-                    </p>
-                    <div className="mb-8 flex flex-wrap gap-2 mt-auto">
-                      {proj.tags.map(tag => (
-                        <span key={tag} className="technical-label rounded bg-white px-2.5 py-1 text-[10px] font-bold text-main-text shadow-sm border border-gray-100 transition-colors group-hover:border-primary/20">{tag}</span>
-                      ))}
-                    </div>
-                    <div className="overflow-hidden relative flex items-center justify-center gap-2 rounded-lg bg-gray-100 py-3 text-sm font-bold text-heading-text transition-all group-hover:bg-primary group-hover:text-white group-hover:shadow-md">
-                      <span className="relative z-10 flex items-center gap-2">View Full Technical Report <span className="material-symbols-outlined text-sm opacity-0 -translate-x-2 transition-all group-hover:opacity-100 group-hover:translate-x-0">arrow_forward</span></span>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* The Fiduciary Framework */}
-      <section className="py-24 bg-background-light relative z-10" id="framework">
-        <div className="mx-auto max-w-7xl px-6 text-center">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUp}>
-            <span className="technical-label text-xs font-bold uppercase tracking-widest text-primary">Operational Ethos</span>
-            <h2 className="text-heading-text mt-4 mb-16 text-3xl font-black tracking-tight md:text-5xl">The Fiduciary Framework</h2>
-          </motion.div>
-          <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="grid gap-8 md:grid-cols-3">
-            {[
-              { icon: "key", title: "Absolute Ownership", desc: "You own 100% of the code, the accounts, and the data. No proprietary \"black box\" dependencies or developer-lock-ins." },
-              { icon: "verified_user", title: "Hardened Security", desc: "Enterprise-grade protocols from Day 1. Every MVP is architected with a security-first posture to protect your intellectual property and user data." },
-              { icon: "query_stats", title: "Radical Transparency", desc: "Real-time velocity tracking and clear spend reports. You see exactly where every hour and every dollar of your runway is being invested." }
-            ].map((fw, idx) => (
-              <motion.div key={idx} variants={fadeUp} className="group rounded-xl border border-gray-200 bg-white p-8 text-left transition-all hover:shadow-[0_20px_40px_-15px_rgba(25,130,204,0.15)] hover:border-primary/20 hover:-translate-y-1 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-lg bg-gray-50 text-gray-500 transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-                  <span className="material-symbols-outlined text-3xl transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">{fw.icon}</span>
-                </div>
-                <h3 className="text-heading-text mb-4 text-xl font-bold transition-colors group-hover:text-primary">{fw.title}</h3>
-                <p className="leading-relaxed text-sub-text relative z-10">
-                  {fw.desc}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* The Protocol */}
-      <section className="py-32 bg-white relative z-10" id="protocol">
-        <div className="mx-auto max-w-5xl px-6">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUp} className="mb-24 text-center">
-            <span className="technical-label text-xs font-bold uppercase tracking-widest text-primary">Ship Fast. Ship Right.</span>
-            <h2 className="text-heading-text mt-4 text-3xl font-black tracking-tight md:text-5xl">The Protocol</h2>
-            <p className="mt-4 text-sub-text">A 6-week velocity process to move from concept to deployment.</p>
-          </motion.div>
-          
-          <div className="relative space-y-12 md:space-y-24">
-            {/* Animated central connection line */}
-            <motion.div 
-              initial={{ height: 0 }} 
-              whileInView={{ height: "100%" }} 
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 1.5, ease: "easeInOut" }}
-              className="absolute left-[31px] md:left-1/2 md:-translate-x-1/2 top-4 w-0.5 bg-gradient-to-b from-primary/10 via-primary/30 to-success-green/30 origin-top z-0"
-            ></motion.div>
-
-            {[
-              { num: "01", title: "Discovery & Audit", desc: "Deep dive into your business logic, user personas, and core technical requirements to define the MVP scope." },
-              { num: "02", title: "Architectural Blueprint", desc: "Defining the stack, database schema, and infrastructure setup to ensure scalability from the first line of code.", reverse: true },
-              { num: "03", title: "Sprint 0: Infrastructure", desc: "Setting up CI/CD, staging environments, and boilerplate foundation for rapid feature iteration." },
-              { num: "04", title: "Velocity Build", desc: "The meat of the project. Shipping core features in 1-week cycles with frequent stakeholder updates.", reverse: true },
-              { num: "05", title: "Security Hardening", desc: "Penetration testing, optimization, and refining the user experience for production-ready polish." },
-              { num: "rocket_launch", title: "Mission Deployment", desc: "Final handoff, training, and production launch. Your MVP is live and ready for real users.", reverse: true, isFinal: true }
-            ].map((step, idx) => (
-              <motion.div key={idx} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }} variants={fadeUp} className={`relative flex flex-col md:flex-row ${step.reverse ? 'md:flex-row-reverse' : ''} md:items-center group`}>
-                <motion.div 
-                  initial={{ scale: 0 }} 
-                  whileInView={{ scale: 1 }} 
-                  viewport={{ once: true, amount: 0.8 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}
-                  className={`z-10 flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full shadow-lg border-4 border-white transition-transform duration-300 group-hover:scale-110 md:absolute md:left-1/2 md:-translate-x-1/2 ${step.isFinal ? 'bg-success-green text-white' : 'bg-primary text-white'}`}
-                >
-                  {step.isFinal ? <span className="material-symbols-outlined text-2xl">rocket_launch</span> : <span className="technical-label text-xl font-bold">{step.num}</span>}
-                </motion.div>
-                <div className={`mt-6 md:mt-0 rounded-2xl p-8 transition-all duration-300 shadow-sm hover:shadow-[0_20px_40px_-20px_rgba(0,0,0,0.1)] md:w-[45%] relative ${step.isFinal ? 'border-2 border-success-green bg-success-green/5' : 'border border-gray-100 bg-background-light hover:border-primary/20 hover:bg-white'}`}>
-                  {/* Connection pointing arrow to central pipeline for desktop */}
-                  <div className={`hidden md:block absolute top-1/2 -translate-y-1/2 w-0 h-0 border-y-[12px] border-y-transparent ${step.reverse ? 'left-[-12px] border-r-[12px] border-r-gray-100' : 'right-[-12px] border-l-[12px] border-l-gray-100'} ${step.isFinal && step.reverse ? '!border-r-success-green/20' : ''}`}></div>
-                  
-                  <h4 className={`mb-3 text-xl font-bold ${step.isFinal ? 'text-success-green' : 'text-heading-text'}`}>{step.title}</h4>
-                  <p className="text-base leading-relaxed text-sub-text">{step.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Achievements & Certifications */}
-      <section className="py-24 bg-white relative z-10" id="achievements">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUp} className="mb-16 text-center">
-            <span className="technical-label text-xs font-bold uppercase tracking-widest text-primary">Milestones & Validation</span>
-            <h2 className="text-heading-text mt-4 text-3xl font-black tracking-tight md:text-5xl">Achievements & Certifications</h2>
-            <p className="mt-4 text-sub-text">Formal recognition of technical expertise and industry contributions.</p>
-          </motion.div>
-          
-          <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                category: "Certification",
-                icon: "verified",
-                title: "Google Advanced Data Analytics",
-                desc: "Advanced professional certification covering machine learning, statistics, and predictive analytics.",
-                date: "2024",
-                img: "https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=600&auto=format&fit=crop",
-                link: "https://www.credly.com/badges/7cfafc1c-886f-441e-a88a-5b23ab9aa0ef"
-              },
-              {
-                category: "Certification",
-                icon: "verified",
-                title: "Google Data Analytics Professional",
-                desc: "Completed Google’s professional certification covering comprehensive data analysis and visualization.",
-                date: "2023",
-                img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600&auto=format&fit=crop",
-                link: "https://www.credly.com/badges/eebd608e-d1c7-449d-bd45-3cc3ba771634"
-              },
-              {
-                category: "Education",
-                icon: "school",
-                title: "PG Diploma, Mobile Solutions",
-                desc: "Completed postgraduate program with distinction in mobile application development at Conestoga College.",
-                date: "2023",
-                img: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=600&auto=format&fit=crop"
-              },
-              {
-                category: "Education",
-                icon: "school",
-                title: "B.E. in Information Technology",
-                desc: "Graduated with 9.2 CGPA (~3.8 GPA), consistently among top academic performers at Gujarat Technological University.",
-                date: "2020",
-                img: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=600&auto=format&fit=crop"
-              },
-              {
-                category: "Award",
-                icon: "emoji_events",
-                title: "Devang Mehta IT Award",
-                desc: "Ranked among top 100 IT students across all GTU-affiliated colleges. Awarded consecutively.",
-                date: "2018 & 2019",
-                img: "https://images.unsplash.com/photo-1507537297725-24a1c029d3ca?q=80&w=600&auto=format&fit=crop"
-              },
-              {
-                category: "Award",
-                icon: "emoji_events",
-                title: "Best Academic Performance Award",
-                desc: "Recognized for outstanding academic performance among IT department students at VIT Gujarat.",
-                date: "2018",
-                img: "https://images.unsplash.com/photo-1523240795612-9a054b0e53a0?q=80&w=600&auto=format&fit=crop"
-              },
-              {
-                category: "Speaking",
-                icon: "mic",
-                title: "Android Development Lecture",
-                desc: "Invited expert speaker delivering Basics of Android Development lecture at Parul University.",
-                date: "2021",
-                img: "https://images.unsplash.com/photo-1544928147-79a2dbc1f389?q=80&w=600&auto=format&fit=crop"
-              }
-            ].map((item, idx) => (
-              <motion.div key={idx} variants={fadeUp} className="group flex flex-col h-full justify-between rounded-xl border border-gray-100 bg-background-light p-8 transition-all hover:bg-white hover:shadow-[0_20px_40px_-15px_rgba(25,130,204,0.1)] hover:border-primary/20 hover:-translate-y-1 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-0 pointer-events-none"></div>
-
-                {/* Content Section */}
-                <div className="flex flex-col flex-1 relative z-10">
-                  <div className="mb-6 flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-400 transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-                      <span className="material-symbols-outlined text-2xl transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">{item.icon}</span>
-                    </div>
-                    <span className="technical-label text-xs font-bold uppercase tracking-widest text-primary/70">{item.category}</span>
-                  </div>
-
-                  <h3 className="text-heading-text mb-3 text-lg font-bold transition-colors group-hover:text-primary leading-tight">{item.title}</h3>
-                  <p className="mb-6 text-sm leading-relaxed text-sub-text">
-                    {item.desc}
-                  </p>
-                </div>
-
-                <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between relative z-10">
-                  <span className="technical-label text-[10px] font-bold uppercase tracking-widest text-primary/70">{item.date}</span>
-                  {item.link && (
-                    <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-primary flex items-center gap-1 hover:underline text-xs font-bold transition-colors">
-                      <span>View Credential</span>
-                      <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-                    </a>
-                  )}
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* The Filter */}
-      <section className="py-24 bg-background-light relative z-10" id="filter">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUp} className="mb-16 text-center">
-            <span className="technical-label text-xs font-bold uppercase tracking-widest text-primary">Pre-Qualification Matrix</span>
-            <h2 className="text-heading-text mt-4 text-3xl font-black tracking-tight md:text-5xl">The Filter</h2>
-            <p className="mt-4 text-sub-text">I only partner with founders where I can provide a 10x ROI on architecture.</p>
-          </motion.div>
-          
-          <div className="grid gap-8 lg:grid-cols-2">
-            {/* Ideal Match */}
-            <motion.div initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, ease: "easeOut" }} className="rounded-2xl border-2 border-success-green/20 bg-white p-10 shadow-lg hover:shadow-[0_20px_40px_-15px_rgba(39,165,81,0.2)] transition-shadow">
-              <div className="mb-8 flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success-green/10 text-success-green">
-                  <span className="material-symbols-outlined text-3xl">check_circle</span>
-                </div>
-                <h3 className="text-2xl font-bold text-heading-text">Ideal Partnership</h3>
-              </div>
-              <ul className="space-y-6">
-                {[
-                  "Founders with a validated market and a clear roadmap for the next 12 months.",
-                  "Startups looking for a long-term technical partner, not just a \"feature factory.\"",
-                  "Ventures that value scalability, security, and technical excellence from Day 1.",
-                  "Teams with seed funding or a self-sustaining revenue model."
-                ].map((item, i) => (
-                  <motion.li key={i} whileHover={{ x: 5 }} className="flex items-start gap-4 transition-transform">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success-green/10 text-success-green mt-0.5"><span className="material-symbols-outlined text-sm font-bold">add</span></span>
-                    <span className="text-main-text font-medium leading-relaxed">{item}</span>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-            
-            {/* Non-Match */}
-            <motion.div initial={{ opacity: 0, x: 50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, ease: "easeOut", delay: 0.2 }} className="rounded-2xl border border-gray-200 bg-gray-50/80 p-10 opacity-90 hover:opacity-100 transition-opacity">
-              <div className="mb-8 flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-200 text-icon-gray">
-                  <span className="material-symbols-outlined text-3xl">cancel</span>
-                </div>
-                <h3 className="text-2xl font-bold text-heading-text">Non-Match</h3>
-              </div>
-              <ul className="space-y-6">
-                {[
-                  "Pre-validation \"ideas\" that haven't talked to a single potential customer yet.",
-                  "Founders looking for the \"cheapest possible\" offshore dev shop build.",
-                  "Projects where technical debt is viewed as a \"future problem\" rather than a cost.",
-                  "Short-term mercenary work without a vision for a scalable product."
-                ].map((item, i) => (
-                  <motion.li key={i} whileHover={{ x: -5 }} className="flex items-start gap-4 transition-transform">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-200 text-icon-gray mt-0.5"><span className="material-symbols-outlined text-sm font-bold">remove</span></span>
-                    <span className="text-sub-text font-medium leading-relaxed">{item}</span>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-          </div>
-          
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={fadeUp} className="mt-20 text-center">
-            <a href="https://wa.me/+918780572995" target="_blank" rel="noopener noreferrer" className="group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-xl bg-primary px-12 py-5 text-lg font-black text-white shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/30 active:scale-95">
-              <span className="relative z-10 flex items-center gap-2">Ready to Build? Connect with me <span className="material-symbols-outlined text-2xl transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">north_east</span></span>
-              <div className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-12deg)_translateX(-150%)] group-hover:duration-1000 group-hover:[transform:skew(-12deg)_translateX(150%)]">
-                <div className="w-12 bg-white/20 mix-blend-overlay"></div>
-              </div>
+              Start a project
+            </a>
+            <a
+              href="#work"
+              className="rounded-full border border-ink px-9 py-[15px] text-ink transition-colors hover:border-primary hover:text-primary"
+            >
+              See our work
             </a>
           </motion.div>
+        </header>
+
+        {/* Hero Visual Card with Layered SVG Waves */}
+        <motion.div
+          custom={4}
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          className="relative rounded-[28px] overflow-hidden bg-[#BFD8FF] min-h-[420px] flex flex-col items-center justify-center gap-6 px-6 py-10"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1100 420"
+            preserveAspectRatio="xMidYMid slice"
+            className="absolute inset-0 w-full h-full"
+          >
+            <path d="M640 0H1100V300C980 250 940 90 820 70S690 60 640 0Z" fill="#E4E9F0" />
+            <path d="M0 230C150 210 200 20 370 30S520 190 690 170S900 120 980 250S1060 390 1100 380V420H0Z" fill="#5B97FA" />
+            <path d="M90 420C120 300 260 250 390 300S590 120 750 150S900 300 870 420Z" fill="#1E6BF0" />
+            <path d="M0 340C130 280 260 420 420 360S600 290 720 420H0Z" fill="#8FBBFF" />
+          </svg>
+
+          <div className="relative w-full max-w-[520px] bg-white rounded-[18px] p-[22px] flex flex-col gap-7 shadow-[0_20px_50px_rgba(9,40,100,0.22)]">
+            <div className="text-[18px] text-ink">✦ Build an AI assistant for my business</div>
+            <div className="flex justify-between items-center text-muted-text text-[14px]">
+              <span>+ Add attachments</span>
+              <a
+                href="https://wa.me/+918780572995"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Start project"
+                className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center text-[18px] hover:opacity-90 transition-opacity"
+              >
+                ↑
+              </a>
+            </div>
+          </div>
+
+          <div className="relative bg-ink text-white rounded-full px-5 py-2.5 text-[14px]">
+            Tell us your idea and we’ll plan it with you
+          </div>
+        </motion.div>
+
+        {/* Tech Stack Strip */}
+        <div className="flex flex-col items-center gap-5">
+          <div className="text-[14px] text-muted-text">Technology used in our work</div>
+          <div className="flex flex-wrap justify-center gap-8 md:gap-14 text-[21px] font-semibold text-ink">
+            <span>React</span>
+            <span>Node.js</span>
+            <span>Android</span>
+            <span>TensorFlow</span>
+            <span>MongoDB</span>
+            <span>WordPress</span>
+          </div>
+        </div>
+      </div>
+
+      {/* About Us / Editorial Statement */}
+      <section id="about" className="text-center max-w-[780px] mx-auto flex flex-col items-center gap-6">
+        <div className="text-[13px] bg-pill-bg rounded-[6px] px-3 py-1.5 font-medium text-ink">
+          ■ ABOUT US
+        </div>
+        <p
+          className="m-0 leading-[1.35] tracking-[-0.01em] text-ink"
+          style={{ fontSize: 'clamp(28px, 3.6vw, 42px)' }}
+        >
+          We turn your idea into a working product,{' '}
+          <span className="text-editorial-muted">without wasting your budget.</span>{' '}
+          Led by Manthan Pithadia,{' '}
+          <span className="text-editorial-muted">we keep every step</span>{' '}
+          clear and every line of code yours.
+        </p>
+      </section>
+
+      {/* What we do */}
+      <section id="services" className="flex flex-col gap-8">
+        <h2 className="m-0 text-center text-[36px] md:text-[44px] font-medium text-ink">
+          What we do
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {services.map((service) => (
+            <div key={service.title} className="bg-surface rounded-[24px] p-8">
+              <h3 className="m-0 mb-3 text-[24px] font-semibold text-ink">{service.title}</h3>
+              <p className="m-0 leading-[1.6] text-sub-text">{service.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-    </>
+      {/* Explore the projects */}
+      <section id="work" className="flex flex-col" aria-labelledby="project-list-title">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 id="project-list-title" className="m-0 text-[32px] md:text-[44px] font-medium leading-[1.1] tracking-[-0.025em] text-ink">
+              Explore the projects
+            </h2>
+            <p className="mt-2.5 mb-0 text-muted-text">
+              See the workflow, business value, deliverables and estimated costs.
+            </p>
+          </div>
+          <span className="text-[14px] text-muted-text whitespace-nowrap">
+            {visibleProjects.length} {visibleProjects.length === 1 ? 'project' : 'projects'}
+          </span>
+        </div>
+
+        {/* Toolbar: Filters + Search */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-[23px] mb-[26px] border-b border-border-subtle">
+          <div className="flex gap-[7px] overflow-x-auto max-w-full py-0.5" aria-label="Filter projects">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                aria-pressed={activeCategory === cat}
+                className={`whitespace-nowrap flex-none px-[15px] py-2 rounded-full text-[14px] transition-colors cursor-pointer ${
+                  activeCategory === cat
+                    ? 'bg-ink text-white'
+                    : 'bg-surface text-sub-text hover:bg-[#e4e9f0]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <label className="flex items-center gap-2 rounded-full border border-border-subtle px-3.5 py-2 flex-[0_1_230px] max-w-full bg-white focus-within:border-primary">
+            <svg className="w-3.5 h-3.5 text-muted-text shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search projects"
+              aria-label="Search projects"
+              className="w-full min-w-0 border-0 outline-none bg-transparent text-[14px] text-ink placeholder:text-muted-text"
+            />
+          </label>
+        </div>
+
+        {/* Project Grid */}
+        {visibleProjects.length === 0 ? (
+          <div className="py-15 px-5 text-center bg-surface rounded-[24px]">
+            <h3 className="text-[24px] font-semibold text-ink mb-2">No matching projects</h3>
+            <p className="text-muted-text m-0">Try a different search or category.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-[34px]">
+            {visibleProjects.map((proj) => (
+              <Link
+                key={proj.id}
+                to={`/projects/${proj.id}`}
+                aria-label={`View ${proj.title}`}
+                className="group w-full min-w-0 text-left flex flex-col gap-3 p-0"
+              >
+                {/* Card Art */}
+                <div
+                  className="w-full aspect-[16/10] relative isolate overflow-hidden rounded-[24px] grid place-items-center transition-shadow"
+                  style={{
+                    backgroundColor: THEME_COLORS[proj.theme] || '#e6efff',
+                    backgroundImage:
+                      'radial-gradient(circle at 10% 10%, rgba(255,255,255,0.59), transparent 65%), radial-gradient(rgba(73,130,195,0.15) 1px, transparent 1px)',
+                    backgroundSize: '100% 100%, 17px 17px',
+                  }}
+                >
+                  <div className="w-[87%] flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.045]">
+                    {proj.flow.map((stepLabel, i) => (
+                      <React.Fragment key={stepLabel}>
+                        {i > 0 && <i className="h-[2px] flex-1 bg-[#1763e555] min-w-[7px] max-w-[26px]" />}
+                        <div
+                          className={`min-w-0 rounded-[12px] flex flex-col items-center justify-center gap-[7px] font-semibold text-center p-1.5 shadow-[0_12px_26px_#12367120] ${
+                            i === 1
+                              ? 'h-[83px] w-[34%] max-w-[140px] bg-ink text-white text-[10px]'
+                              : 'h-[68px] w-[29%] max-w-[112px] bg-white text-ink text-[10px]'
+                          }`}
+                        >
+                          <span
+                            className={`grid place-items-center min-w-[27px] h-[27px] px-1 rounded-[8px] text-[16px] font-bold leading-none ${
+                              i === 1 ? 'bg-primary text-white' : 'bg-[#e9f1ff] text-primary'
+                            }`}
+                          >
+                            {i === 0 ? '↳' : i === 1 ? '✳' : '✓'}
+                          </span>
+                          <span className="truncate w-full">{stepLabel}</span>
+                        </div>
+                      </React.Fragment>
+                    ))}
+                  </div>
+
+                  <div className="absolute top-3 left-[13px] right-[13px] flex justify-between">
+                    <span className="text-[11px] bg-white/90 rounded-[6px] px-[9px] py-[5px] leading-[1.3] text-ink">
+                      {proj.category}
+                    </span>
+                    <span className="text-[11px] bg-white/90 rounded-[6px] px-[9px] py-[5px] leading-[1.3] text-ink">
+                      Workflow
+                    </span>
+                  </div>
+                  <div className="absolute bottom-[11px] left-[13px] text-[11px] font-medium text-sub-text tracking-[0.02em]">
+                    n8n automation
+                  </div>
+                </div>
+
+                {/* Card Body */}
+                <div className="flex flex-col gap-2 px-[3px] flex-1 w-full">
+                  <span className="inline-flex items-center gap-[7px] text-[14px] leading-[1.4] text-sub-text">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        proj.status === 'Concept' ? 'bg-[#8b9199]' : 'bg-primary'
+                      }`}
+                    />
+                    {proj.status}
+                  </span>
+                  <h3 className="m-0 font-semibold text-[22px] leading-[1.2] tracking-[-0.02em] text-ink group-hover:text-primary transition-colors">
+                    {proj.title}
+                  </h3>
+                  <p className="m-0 text-[15px] leading-[1.5] text-sub-text line-clamp-2">
+                    {proj.description}
+                  </p>
+                  <div className="flex gap-[7px] flex-wrap mt-[3px]">
+                    {proj.stack.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-[13px] bg-surface rounded-[6px] px-[9px] py-[5px] leading-[1.3] text-ink"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 border-t border-border-subtle pt-3 mt-auto text-[14px] w-full">
+                    <strong className="font-medium text-ink">
+                      {proj.setup === 'Not set' || proj.setup === 'Quote pending'
+                        ? 'Pricing pending'
+                        : `${proj.setup} setup`}
+                    </strong>
+                    <span className="text-primary text-[14px] font-medium">View project</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Process */}
+      <section id="process" className="fa-roadmap flex flex-col gap-8" aria-labelledby="process-title">
+        <h2 id="process-title" className="m-0 text-center text-[36px] md:text-[44px] font-medium text-ink">
+          From idea to launch in <span className="whitespace-nowrap">6 weeks</span>
+        </h2>
+        <ol role="list">
+          <li>
+            <details>
+              <summary>
+                <svg aria-hidden="true" className="illustration" viewBox="0 0 76 64">
+                  <path className="ghost" d="M8 20h8m-4-4v8M55 7v6m-3-3h6M8 48l2-2m8 9 2-4" />
+                  <path className="mid" d="m45 39 5-5 17 14a4.8 4.8 0 0 1-6 7Z" />
+                  <path className="solid" d="m46 40 4-5 5 4-5 6Z" />
+                  <circle cx="34" cy="26" r="20" className="mid" />
+                  <circle cx="32" cy="24" r="19" className="paper" />
+                  <circle cx="32" cy="24" r="15" className="wash fine" />
+                  <path className="paper" d="M32 13c1.4 7.1 3.1 9 10 11-7 1.4-8.5 3.3-10 10-1.8-7-3.1-8.2-10-10 7-2 8.6-3.9 10-11Z" />
+                  <path className="fine" d="m57 44 6 5" />
+                </svg>
+                <span className="toggle" aria-hidden="true"></span>
+                <span className="step"><span className="num">01</span>Discovery</span>
+                <span className="description">Agree on the users, goals and scope.</span>
+              </summary>
+              <p><strong>A project brief.</strong> We identify who will use the product, the task they need to complete and what belongs in the first release.</p>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>
+                <svg aria-hidden="true" className="illustration" viewBox="0 0 76 64">
+                  <path className="ghost" d="M8 23v7m-3-3h6m55 16h7m-3-4v8M57 5l4 1" />
+                  <path className="mid" d="M13 16Q11 7 20 7h41q8 1 6 11H25l-3 36H12Z" />
+                  <path className="paper" d="M20 7h40q-5 0-5 7v39q0 5-5 5H12q6 0 6-7V14q0-5 2-7Z" />
+                  <path className="mid" d="M10 47h35q-2 10 5 11H15q-7 0-5-11Z" />
+                  <rect className="wash" x="30" y="14" width="13" height="9" rx="1.5" />
+                  <path className="fine" d="M36.5 23v6m-9 5v-5h18v5" />
+                  <rect className="mid" x="23" y="34" width="9" height="7" rx="1" />
+                  <rect className="mid" x="41" y="34" width="9" height="7" rx="1" />
+                  <path className="fine" d="M14 51h26" />
+                </svg>
+                <span className="toggle" aria-hidden="true"></span>
+                <span className="step"><span className="num">02</span>Blueprint</span>
+                <span className="description">Plan the stack and data.</span>
+              </summary>
+              <p><strong>A technical plan.</strong> We map the key screens, choose the tools and show how data moves between your product and the services it relies on.</p>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>
+                <svg aria-hidden="true" className="illustration" viewBox="0 0 76 64">
+                  <path className="ghost" d="M6 19h7m-3-3v6m53 23v7m-4-3h8M13 47v3m44-40 2-3" />
+                  <path className="mid" d="m9 43 29-13 29 13v4L38 60 9 47Z" />
+                  <path className="wash" d="m9 43 29-13 29 13-29 13Z" />
+                  <path className="mid" d="m9 30 29-13 29 13v4L38 47 9 34Z" />
+                  <path className="paper" d="m9 30 29-13 29 13-29 13Z" />
+                  <path className="solid" d="M9 17 38 4l29 13v4L38 34 9 21Z" />
+                  <path className="mid" d="M9 17 38 4l29 13-29 13Z" />
+                  <path className="paper" d="m24 17 14-6 14 6-14 6Z" />
+                  <path className="fine" d="M38 43v4m0 9v4" />
+                </svg>
+                <span className="toggle" aria-hidden="true"></span>
+                <span className="step"><span className="num">03</span>Foundation</span>
+                <span className="description">Set up staging and delivery.</span>
+              </summary>
+              <p><strong>A working preview.</strong> We connect the code repository, prepare a private test environment and set up automatic builds for each change.</p>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>
+                <svg aria-hidden="true" className="illustration" viewBox="0 0 76 64">
+                  <path className="ghost" d="M6 44h6m-3-3v6m53-39h9m-4-4v8M47 4v3" />
+                  <rect className="mid" x="14" y="15" width="53" height="40" rx="5" />
+                  <rect className="paper" x="9" y="10" width="53" height="40" rx="5" />
+                  <path className="wash" d="M9 21v-6a5 5 0 0 1 5-5h43a5 5 0 0 1 5 5v6Z" />
+                  <path d="M15 15.5h.5m5 0h.5m5 0h.5" strokeWidth="2.6" />
+                  <path d="m27 30-7 5.5 7 5.5m17-11 7 5.5-7 5.5m-6-14-5 17" strokeWidth="2.4" />
+                  <path className="fine" d="M23 58h25m4 0h3" />
+                </svg>
+                <span className="toggle" aria-hidden="true"></span>
+                <span className="step"><span className="num">04</span>Build</span>
+                <span className="description">Ship features every week.</span>
+              </summary>
+              <p><strong>Features you can try.</strong> We build the main user journey first. You try each weekly release and decide which changes matter most.</p>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>
+                <svg aria-hidden="true" className="illustration" viewBox="0 0 76 64">
+                  <path className="ghost" d="M11 9v7M7 12h8m46 30h8m-4-4v8m-53 0 4-2m47-23 4-2M20 54l2-3" />
+                  <path className="mid" d="m34 6 6-2q12 8 24 10-1 34-23 44l-6 2Z" />
+                  <path className="wash" d="M35 6q13 9 24 10-1 32-24 44Q12 48 11 16 23 14 35 6Z" />
+                  <path className="paper" d="M35 12q10 7 18 8-1 23-18 33-17-10-18-33 9-2 18-8Z" />
+                  <path d="m26 31 6 6 13-14" strokeWidth="3.4" />
+                </svg>
+                <span className="toggle" aria-hidden="true"></span>
+                <span className="step"><span className="num">05</span>Hardening</span>
+                <span className="description">Test security and performance.</span>
+              </summary>
+              <p><strong>A release checklist.</strong> We check permissions, slow connections and error recovery. We retest fixes and document any remaining risks before release.</p>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>
+                <svg aria-hidden="true" className="illustration" viewBox="0 0 76 64">
+                  <path className="ghost" d="M9 17h9m-4-4v8M29 4v7m-3-4h6M58 46v8m-4-4h8m-3-19 5-1M23 57l4-5" />
+                  <path className="mid" d="M30 23Q15 20 8 35l15 1m23 4q2 15-14 19l1-14" />
+                  <path className="wash" d="m20 34 7 8 7 5Q60 30 61 5 35 7 20 34Z" />
+                  <path className="mid" d="M45 8q9 2 13 13l3-16-16 3Z" />
+                  <path className="solid" d="m20 34-3 5 12 11 5-3Z" />
+                  <circle className="paper" cx="42" cy="24" r="6.3" />
+                  <path className="fine" d="M42 20q-3 .5-3.5 3.5" />
+                  <path className="mid" d="M16 44q-6 1-9 13 12-2 15-8Z" />
+                  <path d="M29 36 17 48" />
+                </svg>
+                <span className="toggle" aria-hidden="true"></span>
+                <span className="step"><span className="num">06</span>Launch</span>
+                <span className="description">Hand over and go live.</span>
+              </summary>
+              <p><strong>Your live product.</strong> We deploy the release, verify the main workflow and hand over the code, account access and operating guide.</p>
+            </details>
+          </li>
+        </ol>
+      </section>
+
+      {/* Dark CTA Banner */}
+      <section className="bg-ink text-white rounded-[28px] py-16 px-6 flex flex-col items-center text-center gap-6">
+        <h2 className="m-0 text-[36px] md:text-[48px] font-medium leading-[1.1]">
+          Have an idea? Let’s build it.
+        </h2>
+        <a
+          href="https://wa.me/+918780572995"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-full bg-white text-ink px-9 py-4 font-semibold transition-colors hover:bg-primary hover:text-white"
+        >
+          Book a call
+        </a>
+      </section>
+    </main>
   );
 };
 
