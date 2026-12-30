@@ -1,0 +1,57 @@
+/* Animated connection lines */
+.hero-connection-line {
+  position: relative;
+  overflow: visible;
+}
+
+.hero-connection-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 4px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff, 0 0 14px #1763e5;
+  animation: hero-data-flow 2s linear infinite;
+}
+
+/* Stagger each connection */
+.hero-connection-line:nth-child(2)::after {
+  animation-delay: 0.4s;
+}
+
+.hero-connection-line:nth-child(3)::after {
+  animation-delay: 0.8s;
+}
+
+/* Data travelling between nodes */
+@keyframes hero-data-flow {
+  0% {
+    left: 0;
+    opacity: 0;
+    transform: translateY(-50%);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    left: calc(100% - 8px);
+    opacity: 0;
+    transform: translateY(-50%);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .hero-connection-line::after {
+    animation: none;
+  }
+}

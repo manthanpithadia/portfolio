@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { EXPLORE_PROJECTS, THEME_COLORS } from '../data/exploreProjects';
+import { EXPLORE_PROJECTS } from '../data/exploreProjects';
+import ProjectArtwork from './ProjectArtwork';
 
 const ProjectDetail = () => {
   const { id } = useParams();
@@ -72,41 +73,9 @@ const ProjectDetail = () => {
         {/* Left Main Content */}
         <div className="min-w-0">
           {/* Workflow Visual / Demo Video Placeholder */}
-          <div
-            className="rounded-[24px] overflow-hidden aspect-video grid place-items-center relative isolate"
-            style={{
-              backgroundColor: THEME_COLORS[project.theme] || '#f0f4f9',
-              backgroundImage:
-                'radial-gradient(circle at 10% 10%, rgba(255,255,255,0.59), transparent 65%), radial-gradient(rgba(73,130,195,0.15) 1px, transparent 1px)',
-              backgroundSize: '100% 100%, 17px 17px',
-            }}
-          >
-            <div className="w-[87%] flex items-center justify-center">
-              {project.flow.map((stepLabel, i) => (
-                <React.Fragment key={stepLabel}>
-                  {i > 0 && (
-                    <i className="h-[2px] flex-1 bg-[#1763e555] min-w-[7px] max-w-[32px]" />
-                  )}
-                  <div
-                    className={`min-w-0 rounded-[14px] flex flex-col items-center justify-center gap-2 font-semibold text-center p-2 shadow-[0_12px_26px_#12367120] ${
-                      i === 1
-                        ? 'h-[96px] w-[34%] max-w-[150px] bg-ink text-white text-[12px]'
-                        : 'h-[78px] w-[29%] max-w-[120px] bg-white text-ink text-[12px]'
-                    }`}
-                  >
-                    <span
-                      className={`grid place-items-center min-w-[30px] h-[30px] px-1 rounded-[8px] text-[17px] font-bold leading-none ${
-                        i === 1 ? 'bg-primary text-white' : 'bg-[#e9f1ff] text-primary'
-                      }`}
-                    >
-                      {i === 0 ? '↳' : i === 1 ? '✳' : '✓'}
-                    </span>
-                    <span className="truncate w-full">{stepLabel}</span>
-                  </div>
-                </React.Fragment>
-              ))}
-            </div>
-            <div className="absolute bottom-[22px] bg-white px-5 py-2.5 rounded-full shadow-[0_6px_22px_#0001] text-[14px] text-muted-text">
+          <div className="rounded-[24px] overflow-hidden relative isolate">
+            <ProjectArtwork project={project} />
+            <div className="absolute bottom-[22px] left-1/2 -translate-x-1/2 bg-white px-5 py-2.5 rounded-full shadow-[0_6px_22px_#0001] text-[14px] text-muted-text whitespace-nowrap">
               Demo video coming soon
             </div>
           </div>

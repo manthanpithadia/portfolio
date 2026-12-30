@@ -84,6 +84,42 @@
   text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
 }
 
+@keyframes flow {
+  to {
+    left: 100%;
+  }
+}
+
+.hero-connection-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-connection-line::after {
+  content: "";
+  position: absolute;
+  left: -30%;
+  top: 0;
+  width: 28%;
+  height: 2px;
+  background: #ffffff;
+  animation: flow 2s linear infinite;
+}
+
+.hero-connection-line:nth-child(2)::after {
+  animation-delay: 0.55s;
+}
+
+.hero-connection-line:nth-child(3)::after {
+  animation-delay: 1.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-connection-line::after {
+    animation: none;
+  }
+}
+
 /* Six-Week Roadmap Section */
 .fa-roadmap, .fa-roadmap * { box-sizing: border-box; }
 .fa-roadmap {

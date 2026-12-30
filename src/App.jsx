@@ -30,8 +30,8 @@ const App = () => {
               ✦ Manthan Pithadia
             </Link>
             <nav className="hidden items-center gap-8 md:flex">
-              <a className="text-ink hover:text-primary transition-colors" href="/#services">Services</a>
-              <a className="text-ink hover:text-primary transition-colors" href="/#work">Work</a>
+              <a className="text-ink hover:text-primary transition-colors" href="/#services">Solutions</a>
+              <a className="text-ink hover:text-primary transition-colors" href="/#work">Product</a>
               <a className="text-ink hover:text-primary transition-colors" href="/#process">Process</a>
               <a className="text-ink hover:text-primary transition-colors" href="/#about">About</a>
             </nav>
