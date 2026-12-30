@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ProjectArtwork from "./ProjectArtwork";
+import { fetchPublishedProjects } from "../data/exploreProjects";
 
 // Replace the entire existing WorkSection component with this file.
 // Keep WorkSection.jsx, ProjectArtwork.jsx and work-graphics.png in the same folder.
@@ -87,11 +88,24 @@ function LabIcon({ Icon, name, size = 20, className = "" }) {
 
 export default function WorkSection({
   Icon,
-  projects = PROJECTS,
+  projects: initialProjects = PROJECTS,
   projectBase = "/projects",
 }) {
+  const [projects, setProjects] = useState(initialProjects);
   const [category, setCategory] = useState("All projects");
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublishedProjects().then((data) => {
+      if (!cancelled && Array.isArray(data) && data.length > 0) {
+        setProjects(data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -146,7 +160,27 @@ export default function WorkSection({
               className="wl-project"
               aria-label={`View project: ${project.title}`}
             >
-              <ProjectArtwork project={project} />
+              {project.infographicHtml ? (
+                <div className="w-full aspect-[2/1] rounded-[22px] overflow-hidden bg-white relative isolate">
+                  <iframe
+                    srcDoc={`<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;}</style>${project.infographicHtml}`}
+                    title={`${project.title} preview`}
+                    sandbox="allow-scripts"
+                    scrolling="no"
+                    className="mp-project-artwork-sprite w-full h-full border-0 pointer-events-none block"
+                  />
+                </div>
+              ) : project.thumbnailUrl ? (
+                <div className="w-full aspect-[2/1] rounded-[22px] overflow-hidden bg-surface relative isolate">
+                  <img
+                    src={project.thumbnailUrl}
+                    alt={project.thumbnailAlt || project.title}
+                    className="mp-project-artwork-sprite w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <ProjectArtwork project={project} />
+              )}
               <div className="wl-project-information">
                 <span className="wl-status"><i />{project.status}</span>
                 <h3>{project.title}</h3>
@@ -155,7 +189,6 @@ export default function WorkSection({
                   <div className="wl-tags">
                     {(project.tags || []).map(tag => <span key={tag}>{tag}</span>)}
                   </div>
-                  <span className="wl-view-link">View project <LabIcon Icon={Icon} name="arrow_forward" size={15} /></span>
                 </div>
               </div>
             </Link>
