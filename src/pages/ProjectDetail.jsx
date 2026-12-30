@@ -1,11 +1,48 @@
-import React from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { EXPLORE_PROJECTS } from '../data/exploreProjects';
+import React, { useEffect, useState } from 'react';
+import { useParams, useLocation, Link } from 'react-router-dom';
+import { EXPLORE_PROJECTS, getProjectBySlug } from '../data/exploreProjects';
 import ProjectArtwork from './ProjectArtwork';
 
 const ProjectDetail = () => {
   const { id } = useParams();
-  const project = EXPLORE_PROJECTS.find((p) => p.id === id);
+  const location = useLocation();
+  const stateProject = location.state?.project || null;
+
+  const [project, setProject] = useState(
+    () => stateProject || EXPLORE_PROJECTS.find((p) => p.id === id) || null
+  );
+  const [loading, setLoading] = useState(!project);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (stateProject && (stateProject.slug === id || stateProject.id === id)) {
+      setProject(stateProject);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    getProjectBySlug(id).then((found) => {
+      if (!cancelled) {
+        setProject(found);
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, stateProject]);
+
+  if (loading) {
+    return (
+      <main className="mx-auto max-w-[1120px] px-6 pt-12 pb-20">
+        <div className="bg-surface rounded-[24px] p-12 text-center text-sub-text">
+          Loading project...
+        </div>
+      </main>
+    );
+  }
 
   if (!project) {
     return (

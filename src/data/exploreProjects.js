@@ -187,3 +187,11 @@ export const THEME_COLORS = {
   lavender: '#e4dcff',
   peach: '#ffe4d4',
 };
+
+/**
+ * Database-ready lookup helper.
+ * Replace the body with a fetch/Supabase/Firebase call when connecting a backend.
+ */
+export async function getProjectBySlug(slug) {
+  return EXPLORE_PROJECTS.find((p) => p.id === slug || p.slug === slug) || null;
+}

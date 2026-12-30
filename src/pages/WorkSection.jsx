@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import ProjectArtwork from "./ProjectArtwork";
 
 // Replace the entire existing WorkSection component with this file.
@@ -135,24 +136,31 @@ export default function WorkSection({
 
       {/* Project portfolio */}
       <div className="wl-grid">
-        {filteredProjects.map(project => (
-          <a key={project.slug}
-            href={project.href || `${projectBase.replace(/\/$/, "")}/${project.slug}`}
-            className="wl-project" aria-label={`View project: ${project.title}`}>
-            <ProjectArtwork project={project} />
-            <div className="wl-project-information">
-              <span className="wl-status"><i />{project.status}</span>
-              <h3>{project.title}</h3>
-              <p>{project.description}</p>
-              <div className="wl-project-bottom">
-                <div className="wl-tags">
-                  {(project.tags || []).map(tag => <span key={tag}>{tag}</span>)}
+        {filteredProjects.map(project => {
+          const targetUrl = project.href || `${projectBase.replace(/\/$/, "")}/${project.slug}`;
+          return (
+            <Link
+              key={project.slug}
+              to={targetUrl}
+              state={{ project }}
+              className="wl-project"
+              aria-label={`View project: ${project.title}`}
+            >
+              <ProjectArtwork project={project} />
+              <div className="wl-project-information">
+                <span className="wl-status"><i />{project.status}</span>
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+                <div className="wl-project-bottom">
+                  <div className="wl-tags">
+                    {(project.tags || []).map(tag => <span key={tag}>{tag}</span>)}
+                  </div>
+                  <span className="wl-view-link">View project <LabIcon Icon={Icon} name="arrow_forward" size={15} /></span>
                 </div>
-                <span className="wl-view-link">View project <LabIcon Icon={Icon} name="arrow_forward" size={15} /></span>
               </div>
-            </div>
-          </a>
-        ))}
+            </Link>
+          );
+        })}
       </div>
 
       {/* Empty state */}
